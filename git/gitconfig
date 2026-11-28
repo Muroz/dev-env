@@ -20,7 +20,7 @@
     autocrlf = input
 
     # Global gitignore file
-	excludesfile = /Users/diegozuluaga/.gitignore_global
+    excludesfile = ~/.gitignore_global
 
     # Prevent unnecessary commits with only whitespace changes
     whitespace = trailing-space,space-before-tab

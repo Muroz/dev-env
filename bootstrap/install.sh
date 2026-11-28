@@ -622,10 +622,9 @@ create_symlinks() {
     create_link "$REPO_ROOT/git/gitconfig" "$HOME/.gitconfig" ".gitconfig"
     create_link "$REPO_ROOT/git/gitignore_global" "$HOME/.gitignore_global" ".gitignore_global"
 
-    # Configure git to use global gitignore
-    if [ "$DRY_RUN" = false ]; then
-        git config --global core.excludesfile "$HOME/.gitignore_global"
-    fi
+    # core.excludesfile is set in git/gitconfig itself. Do not set it with
+    # `git config --global` here: ~/.gitconfig is the symlink created above, so
+    # git would write an absolute $HOME path into the tracked file.
 
     # Clean up empty backup directory
     if [ "$SKIP_BACKUPS" = false ] && [ "$DRY_RUN" = false ]; then
