@@ -135,7 +135,7 @@ update_brew_packages() {
     local added=0
     local package
 
-    while IFS= read -r package; do
+    while IFS= read -r package <&3; do
         # formula_installed matches exactly, so openjdk@17 is found and "git"
         # is not satisfied by "git-filter-repo".
         if ! formula_installed "$package"; then
@@ -146,7 +146,7 @@ update_brew_packages() {
                 warning "Failed to install $package"
             fi
         fi
-    done < <(read_manifest "$manifest")
+    done 3< <(read_manifest "$manifest")
 
     if [ "$added" -eq 0 ]; then
         success "Brew packages already in sync"
@@ -164,7 +164,7 @@ update_brew_casks() {
     local added=0
     local cask
 
-    while IFS= read -r cask; do
+    while IFS= read -r cask <&3; do
         if ! cask_installed "$cask"; then
             info "Installing new cask: $cask"
             # --adopt takes over an app already in /Applications rather than
@@ -175,7 +175,7 @@ update_brew_casks() {
                 warning "Failed to install $cask"
             fi
         fi
-    done < <(read_manifest "$manifest")
+    done 3< <(read_manifest "$manifest")
 
     if [ "$added" -eq 0 ]; then
         success "Cask applications already in sync"
@@ -209,12 +209,12 @@ update_vscode_extensions() {
     installed=$(code --list-extensions | tr '[:upper:]' '[:lower:]')
 
     local extension
-    while IFS= read -r extension; do
+    while IFS= read -r extension <&3; do
         if ! grep -qx "$(echo "$extension" | tr '[:upper:]' '[:lower:]')" <<< "$installed"; then
             info "Installing new extension: $extension"
             run code --install-extension "$extension" --force
         fi
-    done < <(read_manifest "$manifest")
+    done 3< <(read_manifest "$manifest")
 
     success "VS Code extensions synced"
 }

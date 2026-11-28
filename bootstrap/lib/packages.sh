@@ -18,6 +18,15 @@
 # Emit every entry of a manifest.
 #
 # Usage: read_manifest <path>
+#
+# Loop over it on fd 3, never on stdin:
+#
+#   while IFS= read -r entry <&3; do ... done 3< <(read_manifest "$manifest")
+#
+# Anything in the loop body that reads stdin, like a `brew install` that
+# prompts or a post-install hook, would otherwise eat the manifest lines
+# still waiting to be read. They are then silently never installed. That is
+# how one openjdk@17 install once dropped cmake, autoconf and pkgconf.
 read_manifest() {
     local manifest="$1"
 

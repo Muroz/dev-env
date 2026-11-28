@@ -137,9 +137,9 @@ check_formulas() {
     local missing=()
     local package
 
-    while IFS= read -r package; do
+    while IFS= read -r package <&3; do
         formula_installed "$package" || missing+=("$package")
-    done < <(read_manifest "$manifest")
+    done 3< <(read_manifest "$manifest")
 
     if [ ${#missing[@]} -eq 0 ]; then
         ok "all tracked formulas installed"
@@ -181,7 +181,7 @@ check_casks() {
     local pkg_conflict=()
     local cask
 
-    while IFS= read -r cask; do
+    while IFS= read -r cask <&3; do
         cask_installed "$cask" && continue
 
         # Not brew-managed. Is the app nonetheless already on disk?
@@ -206,7 +206,7 @@ check_casks() {
         else
             missing+=("$cask")
         fi
-    done < <(read_manifest "$manifest")
+    done 3< <(read_manifest "$manifest")
 
     # An app that is present is not a parity problem, whoever installed it.
     # Only a missing app makes the two machines differ, so that is the only

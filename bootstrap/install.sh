@@ -237,7 +237,7 @@ install_brew_packages() {
     local package
 
     # read_manifest applies the [CONDITIONAL: ...] markers for this mode.
-    while IFS= read -r package; do
+    while IFS= read -r package <&3; do
         ((package_count++))
 
         if formula_installed "$package"; then
@@ -254,7 +254,7 @@ install_brew_packages() {
                 failed_packages+=("$package")
             fi
         fi
-    done < <(read_manifest "$manifest")
+    done 3< <(read_manifest "$manifest")
 
     if [ ${#failed_packages[@]} -ne 0 ]; then
         warning "Failed to install: ${failed_packages[*]}"
@@ -282,7 +282,7 @@ install_brew_casks() {
     local failed_casks=()
     local cask
 
-    while IFS= read -r cask; do
+    while IFS= read -r cask <&3; do
         ((cask_count++))
 
         if cask_installed "$cask"; then
@@ -315,7 +315,7 @@ install_brew_casks() {
             warning "Failed to install $cask"
             failed_casks+=("$cask")
         fi
-    done < <(read_manifest "$manifest")
+    done 3< <(read_manifest "$manifest")
 
     if [ ${#failed_casks[@]} -ne 0 ]; then
         warning "Failed to install casks: ${failed_casks[*]}"
@@ -660,7 +660,7 @@ install_vscode_extensions() {
     local installed_count=0
     local failed_extensions=()
 
-    while IFS= read -r extension; do
+    while IFS= read -r extension <&3; do
         # Skip empty lines and comments
         [[ -z "$extension" || "$extension" =~ ^# ]] && continue
 
@@ -682,7 +682,7 @@ install_vscode_extensions() {
                 info "[DRY RUN] Would install $extension"
             fi
         fi
-    done < <(read_manifest "$REPO_ROOT/editors/vscode/extensions.txt")
+    done 3< <(read_manifest "$REPO_ROOT/editors/vscode/extensions.txt")
 
     if [ ${#failed_extensions[@]} -ne 0 ]; then
         warning "Failed to install extensions: ${failed_extensions[*]}"
