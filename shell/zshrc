@@ -36,6 +36,11 @@ plugins=(git)
 # Version Managers & Language Tools
 # ============================================================================
 
+# Rust/Cargo. rustup manages its own toolchains, not mise. Added before mise
+# activates, because `mise activate` must run after every other PATH change to
+# keep its tool paths first; `mise doctor` warns otherwise.
+[ -d "$HOME/.cargo/bin" ] && export PATH="$HOME/.cargo/bin:$PATH"
+
 # mise - Node and Bun, from the versions in mise/config.toml.
 #
 # The fallback below matters. mise replaced nvm and a standalone bun, but a
@@ -61,9 +66,6 @@ else
     # Said once, on stderr, so it does not pollute a piped command's output.
     print -u2 "dev-env: mise is not installed, using nvm and the standalone bun. Run ./bootstrap/install.sh"
 fi
-
-# Rust/Cargo. rustup manages its own toolchains, not mise.
-[ -d "$HOME/.cargo/bin" ] && export PATH="$HOME/.cargo/bin:$PATH"
 
 # Anaconda/Conda
 for conda_base in "/opt/anaconda3" "$HOME/anaconda3" "$HOME/miniconda3" "$BREW_PREFIX/anaconda3"; do
